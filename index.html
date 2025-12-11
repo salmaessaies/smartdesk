@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartDesk Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        nav a { margin: 10px; text-decoration: none; color: blue; }
+        nav a:hover { text-decoration: underline; }
+        section { margin-top: 30px; }
+        textarea { width: 100%; height: 100px; }
+        input, button { margin-top: 10px; }
+        pre { background: #f0f0f0; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>SmartDesk API Dashboard</h1>
+    <nav>
+        <a href="stress.html">Stress Prediction</a> |
+        <a href="posture.html">Posture Prediction</a> |
+        <a href="predict_all.html">Full Analysis</a> |
+        <a href="chatbot.html">Chatbot</a> |
+        <a href="camera.html">Camera Feed</a>
+    </nav>
+    <section>
+        <h2>API Status</h2>
+        <button onclick="checkApi()">Check API</button>
+        <pre id="api_status"></pre>
+    </section>
+
+    <script>
+        function checkApi() {
+            fetch("/api")
+                .then(res => res.json())
+                .then(data => document.getElementById("api_status").innerText = JSON.stringify(data, null, 2))
+                .catch(err => document.getElementById("api_status").innerText = err);
+        }
+    </script>
+</body>
+</html>

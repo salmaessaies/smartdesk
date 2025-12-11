@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stress Prediction</title>
+</head>
+<body>
+    <h1>Stress Prediction</h1>
+    <a href="index.html">← Back to Dashboard</a>
+    <p>Enter sequence as JSON array:</p>
+    <textarea id="sequence_input">[0.5,0.3,0.6,0.2,0.4,0.1,0.7,0.8,0.3,0.9]</textarea><br>
+    <button onclick="predictStress()">Predict Stress</button>
+    <pre id="result"></pre>
+
+    <script>
+        function predictStress() {
+            const seq = JSON.parse(document.getElementById("sequence_input").value);
+            fetch("/predict_stress", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({sequence: seq})
+            })
+            .then(res => res.json())
+            .then(data => document.getElementById("result").innerText = JSON.stringify(data, null, 2))
+            .catch(err => document.getElementById("result").innerText = err);
+        }
+    </script>
+</body>
+</html>

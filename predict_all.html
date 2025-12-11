@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Full SmartDesk Prediction</title>
+</head>
+<body>
+    <h1>Full Prediction</h1>
+    <a href="index.html">← Back to Dashboard</a>
+    <p>Enter data as JSON:</p>
+    <textarea id="all_input">
+{
+    "sequence": [0.5,0.3,0.6,0.2,0.4,0.1,0.7,0.8,0.3,0.9],
+    "posture_data": {
+        "AGE": 25,
+        "WEIGHT": 70,
+        "HEIGHT": 175,
+        "SEX": "M",
+        "E": 0.3,
+        "I": 0.7,
+        "ACTIVITY_LEVEL": "Moderate"
+    }
+}
+    </textarea><br>
+    <button onclick="predictAll()">Predict All</button>
+    <pre id="result"></pre>
+
+    <script>
+        function predictAll() {
+            const data = JSON.parse(document.getElementById("all_input").value);
+            fetch("/predict_all", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(data => document.getElementById("result").innerText = JSON.stringify(data, null, 2))
+            .catch(err => document.getElementById("result").innerText = err);
+        }
+    </script>
+</body>
+</html>

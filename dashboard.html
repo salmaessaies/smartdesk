@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartDesk Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card-title {
+            color: #333;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .camera-container {
+            grid-column: span 2;
+            text-align: center;
+        }
+        
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        #videoFeed {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 10px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .recommendations ul {
+            list-style-type: none;
+            padding: 15px;
+        }
+        
+        .recommendations li {
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 5px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #667eea;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .camera-container {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 SmartDesk Dashboard</h1>
+            <p>Real-time Emotion, Stress & Posture Analysis</p>
+        </div>
+        
+        <div class="dashboard">
+            <!-- Camera Section -->
+            <div class="card camera-container">
+                <h2 class="card-title">🎥 Live Camera Feed</h2>
+                <div class="video-wrapper">
+                    <img id="videoFeed" src="/video_feed" alt="Camera Feed">
+                </div>
+                <div class="controls">
+                    <button onclick="detectEmotion()">Detect Emotion</button>
+                    <button onclick="runFullAnalysis()">Full Analysis</button>
+                    <button onclick="window.open('/camera', '_blank')">Open Camera Full Screen</button>
+                </div>
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Processing...</p>
+                </div>
+            </div>
+            
+            <!-- Stats Overview -->
+            <div class="card">
+                <h2 class="card-title">📊 Current Status</h2>
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <div class="stat-label">Emotion</div>
+                        <div class="stat-value" id="emotionValue">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Confidence</div>
+                        <div class="stat-value" id="confidenceValue">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">User State</div>
+                        <div class="stat-value" id="userState">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Stress Level</div>
+                        <div class="stat-value" id="stressLevel">-</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Emotion Chart -->
+            <div class="card">
+                <h2 class="card-title">📈 Emotion History</h2>
+                <div class="chart-container">
+                    <canvas id="emotionChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Recommendations -->
+            <div class="card recommendations">
+                <h2 class="card-title">💡 Recommendations</h2>
+                <ul id="recommendationsList">
+                    <li>Click "Detect Emotion" to start analysis</li>
+                    <li>Make sure you're in a well-lit area</li>
+                    <li>Face the camera directly for best results</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let emotionChart;
+        let emotionHistory = [];
+        
+        // Initialize chart
+        function initChart() {
+            const ctx = document.getElementById('emotionChart').getContext('2d');
+            emotionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Emotion Confidence',
+                        data: [],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Detect emotion
+        async function detectEmotion() {
+            showLoading(true);
+            
+            try {
+                const response = await fetch('/predict_emotion');
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                // Update UI
+                document.getElementById('emotionValue').textContent = data.emotion || 'Unknown';
+                document.getElementById('confidenceValue').textContent = 
+                    data.score ? `${(data.score * 100).toFixed(1)}%` : '-';
+                
+                // Update chart
+                updateChart(data);
+                
+            } catch (error) {
+                alert('Error detecting emotion: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Run full analysis
+        async function runFullAnalysis() {
+            showLoading(true);
+            
+            try {
+                // Create sample data for testing
+                const sampleSequence = Array(50).fill().map(() => ({
+                    hr: 70 + Math.random() * 20,
+                    eda: 2 + Math.random() * 3,
+                    temp: 36 + Math.random() * 1.5
+                }));
+                
+                const postureData = {
+                    AGE: 30,
+                    WEIGHT: 70,
+                    HEIGHT: 175,
+                    SEX: "M",
+                    E: 75,
+                    I: 25,
+                    ACTIVITY_LEVEL: "Moderate"
+                };
+                
+                const response = await fetch('/predict_all', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sequence: sampleSequence,
+                        posture_data: postureData
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Error in analysis: ' + data.error);
+                    return;
+                }
+                
+                // Update UI with results
+                updateDashboard(data);
+                
+            } catch (error) {
+                alert('Error in analysis: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Update dashboard with results
+        function updateDashboard(data) {
+            // Update emotion
+            if (data.emotion) {
+                document.getElementById('emotionValue').textContent = data.emotion.emotion || 'Unknown';
+                document.getElementById('confidenceValue').textContent = 
+                    data.emotion.score ? `${(data.emotion.score * 100).toFixed(1)}%` : '-';
+                updateChart(data.emotion);
+            }
+            
+            // Update stress
+            if (data.stress) {
+                document.getElementById('stressLevel').textContent = data.stress.predicted_stress || '-';
+            }
+            
+            // Update user state
+            if (data.user_state) {
+                document.getElementById('userState').textContent = data.user_state || '-';
+            }
+            
+            // Update recommendations
+            if (data.recommendations) {
+                const recList = document.getElementById('recommendationsList');
+                recList.innerHTML = '';
+                data.recommendations.forEach(rec => {
+                    const li = document.createElement('li');
+                    li.textContent = rec;
+                    recList.appendChild(li);
+                });
+            }
+        }
+        
+        // Update chart
+        function updateChart(emotionData) {
+            if (!emotionChart) initChart();
+            
+            const now = new Date();
+            const timeLabel = `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+            const confidence = emotionData.score ? emotionData.score * 100 : 0;
+            
+            emotionChart.data.labels.push(timeLabel);
+            emotionChart.data.datasets[0].data.push(confidence);
+            
+            // Keep last 10 data points
+            if (emotionChart.data.labels.length > 10) {
+                emotionChart.data.labels.shift();
+                emotionChart.data.datasets[0].data.shift();
+            }
+            
+            emotionChart.update();
+        }
+        
+        // Show/hide loading
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+        
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            // Auto-detect emotion every 10 seconds
+            setInterval(detectEmotion, 10000);
+        });
+    </script>
+</body>
+</html>

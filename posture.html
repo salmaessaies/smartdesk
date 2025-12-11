@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Posture Prediction</title>
+</head>
+<body>
+    <h1>Posture Prediction</h1>
+    <a href="index.html">← Back to Dashboard</a>
+    <p>Enter posture data as JSON:</p>
+    <textarea id="posture_input">
+{
+    "AGE": 25,
+    "WEIGHT": 70,
+    "HEIGHT": 175,
+    "SEX": "M",
+    "E": 0.3,
+    "I": 0.7,
+    "ACTIVITY_LEVEL": "Moderate"
+}
+    </textarea><br>
+    <button onclick="predictPosture()">Predict Posture</button>
+    <pre id="result"></pre>
+
+    <script>
+        function predictPosture() {
+            const data = JSON.parse(document.getElementById("posture_input").value);
+            fetch("/predict_posture", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(data => document.getElementById("result").innerText = JSON.stringify(data, null, 2))
+            .catch(err => document.getElementById("result").innerText = err);
+        }
+    </script>
+</body>
+</html>

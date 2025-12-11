@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>TitanAcademy Chatbot</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        #chatbox { border: 1px solid #ccc; padding: 10px; height: 400px; width: 500px; overflow-y: auto; margin-bottom: 10px; }
+        .msg-box { margin-bottom: 10px; }
+        .user { color: blue; }
+        .assistant { color: green; }
+        input[type=text] { width: 400px; padding: 5px; }
+        button { padding: 5px 10px; }
+    </style>
+</head>
+<body>
+
+<h2>💬 TitanAcademy Chatbot</h2>
+
+<div id="chatbox">
+    {% for m in messages %}
+        <div class="msg-box">
+            <b class="{{ m.role }}">{{ m.role }}:</b> {{ m.content }}
+        </div>
+    {% endfor %}
+</div>
+
+<input type="text" id="user_input" placeholder="Pose une question...">
+<button onclick="sendMessage()">Envoyer</button>
+
+<script>
+    async function sendMessage() {
+        const input = document.getElementById('user_input');
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        const chatbox = document.getElementById('chatbox');
+
+        // Afficher le message de l'utilisateur
+        const userDiv = document.createElement('div');
+        userDiv.classList.add('msg-box');
+        userDiv.innerHTML = `<b class="user">user:</b> ${msg}`;
+        chatbox.appendChild(userDiv);
+
+        input.value = '';
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+        // Envoyer au backend Flask
+        const formData = new FormData();
+        formData.append('user_input', msg);
+
+        const response = await fetch('/chatbot', {
+            method: 'POST',
+            body: formData
+        });
+
+        const html = await response.text();
+
+        // Extraire le nouveau chatbox du HTML renvoyé
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = html;
+        const newChatbox = tempDiv.querySelector('#chatbox');
+
+        // Mettre à jour le chatbox avec tous les messages (ancien + nouveau)
+        chatbox.innerHTML = newChatbox.innerHTML;
+        chatbox.scrollTop = chatbox.scrollHeight;
+    }
+</script>
+
+</body>
+</html>
